@@ -12,7 +12,7 @@ The backend is organized around modules:
 - `analysis`: deterministic text analysis plus the explicit assisted-analysis response composition that keeps the rule result authoritative.
 - `health`: service health endpoint.
 - `riskengine`: explainable matching, scoring and level calculation; sole authority for risk score/level/matched-rule fields.
-- `llmassist`: provider-neutral supplemental assistance service, bounded output validation, provider registry/profiles and OpenAI/Gemini/DeepSeek adapters.
+- `llmassist`: provider-neutral supplemental assistance service, bounded output validation, provider registry/profiles and OpenAI/Gemini/DeepSeek/Grok adapters.
 - `browserauth`: digest-only Browser Access Grant registry, opaque Redis session handling, principal-generation revocation, exact-Origin/CSRF authorization and browser-assisted cost admission.
 - `seed`: JSON seed import from the repository `data` directory.
 - `middleware`: CORS/request logging plus controlled submission/review/publication authorization and maintainer assisted-analysis protections.

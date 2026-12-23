@@ -29,7 +29,7 @@ Online fraud tactics evolve quickly, but many risk signals are still explainable
 - Rule draft validation before persistence.
 - Default-off controlled pending submission, human approve/reject review, publication audit and approved-only rule publication.
 - Replay-safe/idempotent workflow behavior with PostgreSQL-backed concurrency tests.
-- Optional multi-provider LLM assistance for OpenAI, Gemini and DeepSeek behind server-owned provider/model/credential configuration.
+- Optional multi-provider LLM assistance for OpenAI, Gemini, DeepSeek and Grok (xAI) behind server-owned provider/model/credential configuration.
 - Explicit deterministic-first assisted-analysis transports with Redis abuse/cost controls, bounded input/output and no automatic provider retry.
 - Controlled browser assisted-analysis bridge using operator-provisioned access grants, opaque HttpOnly Redis sessions, exact-Origin/CSRF checks, per-principal/global cost admission and server-approved profiles.
 - Vue assisted-analysis UX that requires explicit opt-in and displays the server-provided third-party transfer disclosure next to the action; rule-engine results remain the primary result.
@@ -125,7 +125,7 @@ flowchart LR
   BrowserBridge --> Engine
   BrowserBridge --> Redis
   Engine --> LLMAssist["Supplemental LLM Assistance"]
-  LLMAssist --> Provider["Server-selected OpenAI / Gemini / DeepSeek"]
+  LLMAssist --> Provider["Server-selected OpenAI / Gemini / DeepSeek / Grok"]
 ```
 
 The LLM path is explicit and optional: deterministic analysis runs first, then exactly one server-approved assistance provider may be called. Provider failure does not replace or suppress the deterministic result.
@@ -148,7 +148,7 @@ Current `main` contains the controlled community-rule workflow foundation: contr
 
 The broader **v0.2 Community Rules** roadmap is not fully complete. Rule versioning/history and a per-rule changelog remain future work, along with any future design for broader contributor identity/permissions or maintainer UI.
 
-The **v0.4 AI-assisted Adapter core** is delivered: provider-neutral assistance, OpenAI/Gemini/DeepSeek adapters, deterministic authority/fallback semantics, controlled assisted HTTP transport, authenticated browser bridge and explicit Vue opt-in/disclosure. A multi-profile Vue selector remains only an optional future enhancement if a deployment intentionally enables more than one server-approved profile.
+The **v0.4 AI-assisted Adapter core** is delivered: provider-neutral assistance, OpenAI/Gemini/DeepSeek/Grok adapters, deterministic authority/fallback semantics, controlled assisted HTTP transport, authenticated browser bridge and explicit Vue opt-in/disclosure. A multi-profile Vue selector remains only an optional future enhancement if a deployment intentionally enables more than one server-approved profile.
 
 Later roadmap areas include richer examples/documentation, browser-extension distribution/cross-browser work and multi-language support. See [ROADMAP.md](ROADMAP.md) for the current breakdown.
 
