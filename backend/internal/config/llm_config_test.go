@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	configurableOpenAITestModel  = "gpt-configurable-test"
-	configurableGeminiTestModel  = "gemini-configurable-test"
+	configurableOpenAITestModel   = "gpt-configurable-test"
+	configurableGeminiTestModel   = "gemini-configurable-test"
 	configurableDeepSeekTestModel = "deepseek-configurable-test"
+	configurableGrokTestModel     = "grok-configurable-test"
 )
 
 func clearLLMAssistanceEnv(t *testing.T) {
@@ -22,6 +23,7 @@ func clearLLMAssistanceEnv(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
 	t.Setenv("DEEPSEEK_API_KEY", "")
+	t.Setenv("XAI_API_KEY", "")
 	t.Setenv("OPENAI_MODEL", "")
 }
 
@@ -55,6 +57,16 @@ func setValidDeepSeekAssistanceEnv(t *testing.T) {
 	t.Setenv("DEEPSEEK_API_KEY", "deepseek-test-server-side-key")
 }
 
+func setValidGrokAssistanceEnv(t *testing.T) {
+	t.Helper()
+	clearLLMAssistanceEnv(t)
+	t.Setenv("LLM_ASSISTANCE_ENABLED", "true")
+	t.Setenv("LLM_ASSISTANCE_PROVIDER", "grok")
+	t.Setenv("LLM_ASSISTANCE_MODEL", configurableGrokTestModel)
+	t.Setenv("LLM_ASSISTANCE_TIMEOUT", "5s")
+	t.Setenv("XAI_API_KEY", "grok-test-server-side-key")
+}
+
 func TestLLMAssistanceDefaultsDisabled(t *testing.T) {
 	clearLLMAssistanceEnv(t)
 
@@ -68,7 +80,7 @@ func TestLLMAssistanceDefaultsDisabled(t *testing.T) {
 	if cfg.LLMAssistanceModel != "" {
 		t.Fatalf("model should default empty, got %q", cfg.LLMAssistanceModel)
 	}
-	if cfg.OpenAIAPIKey != "" || cfg.GeminiAPIKey != "" || cfg.DeepSeekAPIKey != "" {
+	if cfg.OpenAIAPIKey != "" || cfg.GeminiAPIKey != "" || cfg.DeepSeekAPIKey != "" || cfg.XAIAPIKey != "" {
 		t.Fatal("provider API keys should default empty")
 	}
 	if cfg.LLMAssistanceTimeout != 5*time.Second {
@@ -182,6 +194,31 @@ func TestLLMAssistanceDeepSeekConfigurationValidates(t *testing.T) {
 	}
 }
 
+func TestLLMAssistanceGrokConfigurationValidates(t *testing.T) {
+	setValidGrokAssistanceEnv(t)
+	t.Setenv("LLM_ASSISTANCE_PROVIDER", " grok ")
+	t.Setenv("XAI_API_KEY", "  grok-test-server-side-key  ")
+	t.Setenv("LLM_ASSISTANCE_MODEL", " grok-runtime-model ")
+
+	cfg := Load()
+	if cfg.LLMAssistanceProvider != "grok" {
+		t.Fatalf("provider = %q", cfg.LLMAssistanceProvider)
+	}
+	if cfg.LLMAssistanceModel != "grok-runtime-model" {
+		t.Fatalf("model = %q", cfg.LLMAssistanceModel)
+	}
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("valid Grok assistance config rejected: %v", err)
+	}
+	credential, err := cfg.LLMAssistanceCredential()
+	if err != nil {
+		t.Fatalf("resolve Grok credential: %v", err)
+	}
+	if strings.TrimSpace(credential) != "grok-test-server-side-key" {
+		t.Fatal("unexpected resolved Grok credential")
+	}
+}
+
 func TestLLMAssistanceConfigurationRejectsInvalidActivation(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -232,6 +269,14 @@ func TestLLMAssistanceDeepSeekConfigurationRejectsMissingKey(t *testing.T) {
 	}
 }
 
+func TestLLMAssistanceGrokConfigurationRejectsMissingKey(t *testing.T) {
+	setValidGrokAssistanceEnv(t)
+	t.Setenv("XAI_API_KEY", "   ")
+	if err := Load().Validate(); err == nil || !strings.Contains(err.Error(), "XAI_API_KEY") {
+		t.Fatalf("blank Grok key must fail closed, got %v", err)
+	}
+}
+
 func TestLLMAssistanceConfigHasProviderSpecificKeysButNoGenericCredentialOrEndpoint(t *testing.T) {
 	typeInfo := reflect.TypeOf(Config{})
 	for _, forbidden := range []string{
@@ -249,12 +294,18 @@ func TestLLMAssistanceConfigHasProviderSpecificKeysButNoGenericCredentialOrEndpo
 		"DeepSeekBaseURL",
 		"DeepSeekEndpoint",
 		"DeepSeekModel",
+		"XAIBaseURL",
+		"XAIEndpoint",
+		"XAIModel",
+		"GrokBaseURL",
+		"GrokEndpoint",
+		"GrokModel",
 	} {
 		if _, ok := typeInfo.FieldByName(forbidden); ok {
 			t.Fatalf("config must not expose deprecated/generic unsafe field %s", forbidden)
 		}
 	}
-	for _, required := range []string{"OpenAIAPIKey", "GeminiAPIKey", "DeepSeekAPIKey", "LLMAssistanceModel"} {
+	for _, required := range []string{"OpenAIAPIKey", "GeminiAPIKey", "DeepSeekAPIKey", "XAIAPIKey", "LLMAssistanceModel"} {
 		if _, ok := typeInfo.FieldByName(required); !ok {
 			t.Fatalf("config must expose %s", required)
 		}

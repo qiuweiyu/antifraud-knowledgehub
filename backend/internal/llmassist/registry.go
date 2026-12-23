@@ -10,6 +10,7 @@ const (
 	ProviderOpenAI          = "openai"
 	ProviderGemini          = "gemini"
 	ProviderDeepSeek        = "deepseek"
+	ProviderGrok            = "grok"
 	maxProviderNameBytes    = 32
 	maxModelIdentifierBytes = 128
 )
@@ -45,6 +46,11 @@ func NewDefaultRegistry() (*Registry, error) {
 	}
 	if err := registry.Register(ProviderDeepSeek, func(cfg ProviderConfig) (Provider, error) {
 		return NewDeepSeekProvider(cfg.APIKey, cfg.Model)
+	}); err != nil {
+		return nil, err
+	}
+	if err := registry.Register(ProviderGrok, func(cfg ProviderConfig) (Provider, error) {
+		return NewGrokProvider(cfg.APIKey, cfg.Model)
 	}); err != nil {
 		return nil, err
 	}

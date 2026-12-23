@@ -79,7 +79,10 @@ Core delivered on current `main`:
 - [x] Explicit DeepSeek JSON Output with thinking disabled
 - [x] Provider-specific DeepSeek credential handling
 - [x] Zero-real-provider-call fake-HTTP coverage for DeepSeek
-- [x] Shared provider conformance tests across OpenAI / Gemini / DeepSeek
+- [x] Bounded Grok (xAI) Responses adapter with structured output, `store: false` and pinned low reasoning effort
+- [x] Provider-specific Grok credential handling (`XAI_API_KEY`)
+- [x] Zero-real-provider-call fake-HTTP coverage for Grok
+- [x] Shared provider conformance tests across OpenAI / Gemini / DeepSeek / Grok
 - [x] Explicit opt-in assisted-analysis HTTP transport design
 - [x] Explicit assisted-analysis HTTP transport with independent authorization and Redis rate/cost controls
 - [x] Deterministic-first assisted response with supplemental provider fallback and zero analysis-history persistence

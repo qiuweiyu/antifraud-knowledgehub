@@ -103,7 +103,7 @@ func TestDefaultRegistryContainsConfiguredProviders(t *testing.T) {
 	if err != nil {
 		t.Fatalf("default registry: %v", err)
 	}
-	for _, name := range []string{ProviderOpenAI, ProviderGemini, ProviderDeepSeek} {
+	for _, name := range []string{ProviderOpenAI, ProviderGemini, ProviderDeepSeek, ProviderGrok} {
 		if !registry.Has(name) {
 			t.Fatalf("default registry must contain %s", name)
 		}
@@ -152,5 +152,20 @@ func TestDefaultRegistryContainsConfiguredProviders(t *testing.T) {
 	}
 	if deepSeek.model != "deepseek-configurable-test" {
 		t.Fatalf("DeepSeek provider model = %q", deepSeek.model)
+	}
+
+	grokProviderValue, err := registry.Create(ProviderGrok, ProviderConfig{
+		Model:  "grok-configurable-test",
+		APIKey: "grok-test-secret",
+	})
+	if err != nil {
+		t.Fatalf("create configured Grok provider: %v", err)
+	}
+	grok, ok := grokProviderValue.(*grokProvider)
+	if !ok {
+		t.Fatalf("unexpected Grok provider type %T", grokProviderValue)
+	}
+	if grok.model != "grok-configurable-test" {
+		t.Fatalf("Grok provider model = %q", grok.model)
 	}
 }

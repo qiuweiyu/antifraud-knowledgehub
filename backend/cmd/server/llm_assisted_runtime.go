@@ -65,6 +65,8 @@ func llmProviderDisplayName(provider string) string {
 		return "Google Gemini"
 	case llmassist.ProviderDeepSeek:
 		return "DeepSeek"
+	case llmassist.ProviderGrok:
+		return "Grok"
 	default:
 		return "Configured AI Provider"
 	}

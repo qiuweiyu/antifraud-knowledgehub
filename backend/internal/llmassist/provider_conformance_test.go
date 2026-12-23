@@ -43,6 +43,14 @@ func providerConformanceHarnesses() []providerConformanceHarness {
 				return completedDeepSeekResponse(t, validAssistanceJSON(t))
 			},
 		},
+		{
+			name:  ProviderGrok,
+			model: "grok-conformance-model",
+			new:   newGrokProviderWithDoer,
+			success: func(t *testing.T) *http.Response {
+				return completedGrokResponse(t, validAssistanceJSON(t))
+			},
+		},
 	}
 }
 

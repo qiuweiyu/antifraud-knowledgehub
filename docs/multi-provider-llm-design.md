@@ -97,6 +97,7 @@ Initial registered provider identifiers:
 openai
 gemini
 deepseek
+grok
 ```
 
 Provider identifiers are normalized only by trimming surrounding whitespace. Configuration should use exact lower-case identifiers.
@@ -135,6 +136,7 @@ Keep credentials provider-specific:
 OPENAI_API_KEY=
 GEMINI_API_KEY=
 DEEPSEEK_API_KEY=
+XAI_API_KEY=
 ```
 
 Do not replace these with one global `LLM_API_KEY`.
@@ -160,11 +162,13 @@ LLM_ENDPOINT
 OPENAI_BASE_URL
 GEMINI_BASE_URL
 DEEPSEEK_BASE_URL
+XAI_BASE_URL
+GROK_BASE_URL
 ```
 
 for these production adapters.
 
-OpenAI, Gemini and DeepSeek adapters each own a fixed HTTPS provider origin/endpoint.
+OpenAI, Gemini, DeepSeek and Grok adapters each own a fixed HTTPS provider origin/endpoint.
 
 This prevents an operator typo or hostile configuration from redirecting a real provider API key to an arbitrary server.
 
@@ -302,6 +306,28 @@ Provider-owned behavior:
 - raw provider error body never returned to callers.
 
 DeepSeek JSON mode guarantees JSON-form output, not this application's authority boundary. Therefore local strict decoding remains mandatory.
+
+## 13A. Grok (xAI) adapter contract
+
+Added after the original multi-provider slices, following the same boundary. Use the fixed Grok Responses API, which the official Grok docs recommend over the deprecated Chat Completions API:
+
+```text
+POST https://api.x.ai/v1/responses
+```
+
+Provider-owned behavior:
+
+- server-side Bearer credential from `XAI_API_KEY` only;
+- model supplied by `LLM_ASSISTANCE_MODEL` (documentation example at time of writing: `grok-4.7`; not a hard-coded allowlist);
+- fixed server-owned instructions; suspicious text encoded as input data;
+- structured output via `text.format={"type":"json_schema", ...}` with `additionalProperties: false`;
+- `store: false` on every request, because Grok Responses storage defaults to on and submitted text must not be retained for later chaining;
+- no `previous_response_id`, no tools (explicit empty `tools`), no streaming, no automatic retry, redirects rejected;
+- reasoning effort pinned to `low` and sampling pinned to the documented Grok recommendation (`temperature` 0.7, `top_p` 0.95), because `max_output_tokens` caps only the visible answer and not reasoning tokens;
+- reasoning output items are ignored; a `function_call` item, refusal, non-`completed` status, or non-unique `output_text` is a generic provider error;
+- strict local JSON decode rejects unexpected fields, and raw provider error bodies are never returned to callers.
+
+Structured-output schema conformance is not this application's authority boundary. Therefore local strict decoding remains mandatory, and the deterministic rule result stays authoritative.
 
 ## 14. Common request semantics
 
@@ -529,5 +555,8 @@ The provider-specific protocol choices were checked against the current official
 - DeepSeek Chat Completions: `https://api-docs.deepseek.com/api/create-chat-completion`
 - DeepSeek JSON Output: `https://api-docs.deepseek.com/guides/json_mode/`
 - DeepSeek model/change log: `https://api-docs.deepseek.com/updates/`
+- Grok (xAI) API quickstart and model catalog: `https://docs.x.ai` (checked 2026-12-23; current flagship example `grok-4.7`)
+- Grok Responses API and structured outputs: `https://docs.grok.com/developers/model-capabilities/text/structured-outputs`
+- Grok best practices (Responses over deprecated Chat Completions, `store: false`, pinned reasoning effort/sampling): `https://docs.grok.com/developers/model-capabilities/text/best-practices`
 
 Provider documentation is time-sensitive. These references justify the protocol boundary, not a permanent hard-coded model list.

@@ -40,6 +40,7 @@ type Config struct {
 	OpenAIAPIKey                        string
 	GeminiAPIKey                        string
 	DeepSeekAPIKey                      string
+	XAIAPIKey                           string
 	LLMAssistedAnalysisHTTPEnabled      bool
 	LLMAssistedAnalysisToken            string
 	LLMAssistedAnalysisCredentialLimit  int64
@@ -73,6 +74,7 @@ func Load() Config {
 		OpenAIAPIKey:                        os.Getenv("OPENAI_API_KEY"),
 		GeminiAPIKey:                        os.Getenv("GEMINI_API_KEY"),
 		DeepSeekAPIKey:                      os.Getenv("DEEPSEEK_API_KEY"),
+		XAIAPIKey:                           os.Getenv("XAI_API_KEY"),
 		LLMAssistedAnalysisHTTPEnabled:      boolEnv("LLM_ASSISTED_ANALYSIS_HTTP_ENABLED"),
 		LLMAssistedAnalysisToken:            os.Getenv("LLM_ASSISTED_ANALYSIS_TOKEN"),
 		LLMAssistedAnalysisCredentialLimit:  int64Env("LLM_ASSISTED_ANALYSIS_CREDENTIAL_LIMIT", defaultLLMAssistedCredentialLimit),
@@ -231,6 +233,11 @@ func (c Config) LLMAssistanceCredential() (string, error) {
 			return "", fmt.Errorf("DEEPSEEK_API_KEY is required when DeepSeek LLM assistance is enabled")
 		}
 		return c.DeepSeekAPIKey, nil
+	case llmassist.ProviderGrok:
+		if strings.TrimSpace(c.XAIAPIKey) == "" {
+			return "", fmt.Errorf("XAI_API_KEY is required when Grok LLM assistance is enabled")
+		}
+		return c.XAIAPIKey, nil
 	default:
 		return "", fmt.Errorf("LLM_ASSISTANCE_PROVIDER %q has no credential resolver in this build", c.LLMAssistanceProvider)
 	}
